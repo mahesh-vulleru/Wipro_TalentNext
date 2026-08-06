@@ -1,0 +1,720 @@
+Using Sub Queries to Solve Queries
+
+Question 1
+----------------------------------------------------------------------
+Question:
+Create a report that displays EMPNO, ENAME, DEPTNO of employees who work with that Employee.
+
+Answer:
+SELECT employee_id, first_name, last_name, department_id
+FROM employees
+WHERE department_id=(SELECT department_id FROM employees WHERE employee_id=100)
+AND employee_id<>100;
+
+Result:
+EMPLOYEE_ID FIRST_NAME           LAST_NAME                 DEPARTMENT_ID
+----------- -------------------- ------------------------- -------------
+        101 Neena                Yang                                 90
+        102 Lex                  Garcia                               90
+
+2 rows selected. 
+
+
+
+
+Question 2
+----------------------------------------------------------------------
+Question:
+Display the employees who earn more than the avg salary of EMP table.
+
+Answer:
+SELECT employee_id, first_name, salary
+FROM employees
+WHERE salary>(SELECT AVG(salary) FROM employees);
+
+Result:
+EMPLOYEE_ID FIRST_NAME               SALARY
+----------- -------------------- ----------
+        100 Steven                    24000
+        101 Neena                     17000
+        102 Lex                       17000
+        103 Alexander                  9000
+        108 Nancy                     12008
+        109 Daniel                     9000
+        110 John                       8200
+        111 Ismael                     7700
+        112 Jose Manuel                7800
+        113 Luis                       6900
+        114 Den                       11000
+        120 Matthew                    8000
+        121 Adam                       8200
+        122 Payam                      7900
+        123 Shanta                     6500
+        145 John                      14000
+        146 Karen                     13500
+        147 Alberto                   12000
+        148 Gerald                    11000
+        149 Eleni                     10500
+        150 Sean                      10000
+        151 David                      9500
+        152 Peter                      9000
+        153 Christopher                8000
+        154 Nanette                    7500
+        155 Oliver                     7000
+        156 Janette                   10000
+        157 Patrick                    9500
+        158 Allan                      9000
+        159 Lindsey                    8000
+        160 Louise                     7500
+        161 Sarath                     7000
+        162 Clara                     10500
+        163 Danielle                   9500
+        164 Mattea                     7200
+        165 David                      6800
+        168 Lisa                      11500
+        169 Harrison                  10000
+        170 Tayler                     9600
+        171 William                    7400
+        172 Elizabeth                  7300
+        174 Ellen                     11000
+        175 Alyssa                     8800
+        176 Jonathon                   8600
+        177 Jack                       8400
+        178 Kimberely                  7000
+        201 Michael                   13000
+        203 Susan                      6500
+        204 Hermann                   10000
+        205 Shelley                   12008
+        206 William                    8300
+
+51 rows selected. 
+
+
+
+
+Question 3
+----------------------------------------------------------------------
+Question:
+Display the ENAME, JOB who are Managers (Use EXISTS Operator).
+
+Answer:
+SELECT e.first_name,j.job_title
+FROM employees e
+JOIN jobs j ON e.job_id=j.job_id
+WHERE EXISTS(SELECT 1 FROM employees m WHERE m.manager_id=e.employee_id);
+
+Result:
+FIRST_NAME           JOB_TITLE                          
+-------------------- -----------------------------------
+Steven               President                          
+Neena                Administration Vice President      
+Lex                  Administration Vice President      
+Alexander            Programmer                         
+Nancy                Finance Manager                    
+Den                  Purchasing Manager                 
+Matthew              Stock Manager                      
+Adam                 Stock Manager                      
+Payam                Stock Manager                      
+Shanta               Stock Manager                      
+Kevin                Stock Manager                      
+John                 Sales Manager                      
+Karen                Sales Manager                      
+Alberto              Sales Manager                      
+Gerald               Sales Manager                      
+Eleni                Sales Manager                      
+Michael              Marketing Manager                  
+Shelley              Accounting Manager                 
+
+18 rows selected. 
+
+
+
+
+Question 4
+----------------------------------------------------------------------
+Question:
+Display the employees who earn less than the least salary of DEPTNO 10. (Use ALL Operator).
+
+Answer:
+SELECT employee_id,first_name,salary
+FROM employees
+WHERE salary<ALL(SELECT salary FROM employees WHERE department_id=10);
+
+Result:
+EMPLOYEE_ID FIRST_NAME               SALARY
+----------- -------------------- ----------
+        184 Nandita                    4200
+        107 Diana                      4200
+        185 Alexis                     4100
+        192 Sarah                      4000
+        193 Britney                    3900
+        188 Kelly                      3800
+        189 Jennifer                   3600
+        137 Renske                     3600
+        141 Trenna                     3500
+        186 Julia                      3400
+        133 Jason                      3300
+        129 Laura                      3300
+        125 Julia                      3200
+        194 Samuel                     3200
+        180 Winston                    3200
+        138 Stephen                    3200
+        115 Alexander                  3100
+        196 Alana                      3100
+        181 Jean                       3100
+        142 Curtis                     3100
+        197 Kevin                      3000
+        187 Anthony                    3000
+        116 Shelli                     2900
+        190 Timothy                    2900
+        134 Michael                    2900
+        117 Sigal                      2800
+        195 Vance                      2800
+        183 Girard                     2800
+        130 Mozhe                      2800
+        139 John                       2700
+        126 Irene                      2700
+        118 Guy                        2600
+        199 Douglas                    2600
+        198 Donald                     2600
+        143 Randall                    2600
+        119 Karen                      2500
+        131 James                      2500
+        191 Randall                    2500
+        144 Peter                      2500
+        182 Martha                     2500
+        140 Joshua                     2500
+        135 Ki                         2400
+        127 James                      2400
+        136 Hazel                      2200
+        128 Steven                     2200
+        132 TJ                         2100
+
+46 rows selected. 
+
+
+
+
+Question 5
+----------------------------------------------------------------------
+Question:
+Display the employees who have the same DEPTNO and MGR of a given employee, excluding that employee.
+
+Answer:
+SELECT employee_id,first_name,department_id,manager_id
+FROM employees
+WHERE department_id=(SELECT department_id FROM employees WHERE employee_id=145)
+AND manager_id=(SELECT manager_id FROM employees WHERE employee_id=145)
+AND employee_id<>145;
+
+Result:
+EMPLOYEE_ID FIRST_NAME           DEPARTMENT_ID MANAGER_ID
+----------- -------------------- ------------- ----------
+        146 Karen                           80        100
+        147 Alberto                         80        100
+        148 Gerald                          80        100
+        149 Eleni                           80        100
+
+4 rows selected. 
+
+
+
+
+Question 6
+----------------------------------------------------------------------
+Question:
+Write a query that displays the employee number and name of all employees who work in a department with any employee whose name contains R.
+
+Answer:
+SELECT employee_id,first_name
+FROM employees
+WHERE department_id IN
+(SELECT department_id FROM employees
+WHERE first_name LIKE '%R%' OR last_name LIKE '%R%');
+
+Result:
+EMPLOYEE_ID FIRST_NAME          
+----------- --------------------
+        120 Matthew             
+        121 Adam                
+        122 Payam               
+        123 Shanta              
+        124 Kevin               
+        125 Julia               
+        126 Irene               
+        127 James               
+        128 Steven              
+        129 Laura               
+        130 Mozhe               
+        131 James               
+        132 TJ                  
+        133 Jason               
+        134 Michael             
+        135 Ki                  
+        136 Hazel               
+        137 Renske              
+        138 Stephen             
+        139 John                
+        140 Joshua              
+        141 Trenna              
+        142 Curtis              
+        143 Randall             
+        144 Peter               
+        180 Winston             
+        181 Jean                
+        182 Martha              
+        183 Girard              
+        184 Nandita             
+        185 Alexis              
+        186 Julia               
+        187 Anthony             
+        188 Kelly               
+        189 Jennifer            
+        190 Timothy             
+        191 Randall             
+        192 Sarah               
+        193 Britney             
+        194 Samuel              
+        195 Vance               
+        196 Alana               
+        197 Kevin               
+        198 Donald              
+        199 Douglas             
+
+45 rows selected. 
+
+
+
+
+Question 7
+----------------------------------------------------------------------
+Question:
+The HR department needs a report that displays the ENAME, DEPTNO, JOB of all employees who work in NEW YORK.
+
+Answer:
+SELECT e.first_name,e.department_id,j.job_title
+FROM employees e
+JOIN jobs j ON e.job_id=j.job_id
+WHERE department_id IN
+(SELECT department_id FROM departments
+WHERE location_id=(SELECT location_id FROM locations WHERE UPPER(city)='NEW YORK'));
+
+Result:
+0 rows selected. 
+
+
+
+
+Question 8
+----------------------------------------------------------------------
+Question:
+Modify the query so that the user is prompted for a LOC.
+
+Answer:
+ACCEPT loc PROMPT 'Enter City : '
+SELECT e.first_name,e.department_id,j.job_title
+FROM employees e
+JOIN jobs j ON e.job_id=j.job_id
+WHERE department_id IN
+(SELECT department_id FROM departments
+WHERE location_id=(SELECT location_id FROM locations WHERE UPPER(city)=UPPER('&loc')));
+
+Result:
+FIRST_NAME           DEPARTMENT_ID JOB_TITLE                          
+-------------------- ------------- -----------------------------------
+Jennifer                        10 Administration Assistant           
+Den                             30 Purchasing Manager                 
+Alexander                       30 Purchasing Clerk                   
+Shelli                          30 Purchasing Clerk                   
+Sigal                           30 Purchasing Clerk                   
+Guy                             30 Purchasing Clerk                   
+Karen                           30 Purchasing Clerk                   
+Steven                          90 President                          
+Neena                           90 Administration Vice President      
+Lex                             90 Administration Vice President      
+Nancy                          100 Finance Manager                    
+Daniel                         100 Accountant                         
+John                           100 Accountant                         
+Ismael                         100 Accountant                         
+Jose Manuel                    100 Accountant                         
+Luis                           100 Accountant                         
+Shelley                        110 Accounting Manager                 
+William                        110 Public Accountant                  
+
+18 rows selected. 
+
+
+
+
+Question 9
+----------------------------------------------------------------------
+Question:
+Create a report that displays the name and salary of every employee who reports to King.
+
+Answer:
+SELECT first_name,salary
+FROM employees
+WHERE manager_id=(SELECT employee_id FROM employees WHERE last_name='King');
+
+Result:
+Error starting at line : 2,592 in command -
+SELECT first_name,
+       salary
+FROM employees
+WHERE manager_id=
+(
+SELECT employee_id
+FROM employees
+WHERE last_name='King'
+)
+Error at Command Line : 2,597 Column : 1
+Error report -
+SQL Error: ORA-01427: single-row subquery returns more than one row
+
+https://docs.oracle.com/error-help/db/ora-01427/01427. 00000 -  "single-row subquery returns more than one row"
+*Cause:    The outer query must use one of the keywords ANY, ALL,
+           IN, or NOT IN to specify values to compare because the
+           subquery returned more than one row.
+*Action:   Use ANY, ALL, IN, or NOT IN to specify which values to
+           compare or reword the query so only one row is retrieved.
+
+More Details :
+https://docs.oracle.com/error-help/db/ora-01427/
+
+
+
+Question 10
+----------------------------------------------------------------------
+Question:
+Write a query to display all the employees working with JAMES.
+
+Answer:
+SELECT employee_id,first_name
+FROM employees
+WHERE department_id=(SELECT department_id FROM employees WHERE first_name='James')
+AND first_name<>'James';
+
+Result:
+Error starting at line : 2,608 in command -
+SELECT employee_id,
+       first_name
+FROM employees
+WHERE department_id=
+(
+SELECT department_id
+FROM employees
+WHERE first_name='James'
+)
+AND first_name<>'James'
+Error at Command Line : 2,613 Column : 1
+Error report -
+SQL Error: ORA-01427: single-row subquery returns more than one row
+
+https://docs.oracle.com/error-help/db/ora-01427/01427. 00000 -  "single-row subquery returns more than one row"
+*Cause:    The outer query must use one of the keywords ANY, ALL,
+           IN, or NOT IN to specify values to compare because the
+           subquery returned more than one row.
+*Action:   Use ANY, ALL, IN, or NOT IN to specify which values to
+           compare or reword the query so only one row is retrieved.
+
+More Details :
+https://docs.oracle.com/error-help/db/ora-01427/
+
+
+
+Question 11
+----------------------------------------------------------------------
+Question:
+Display all employees who earn less than the average salaries of their respective departments.
+
+Answer:
+SELECT employee_id,first_name,salary,department_id
+FROM employees e
+WHERE salary<(SELECT AVG(salary) FROM employees WHERE department_id=e.department_id);
+
+Result:
+EMPLOYEE_ID FIRST_NAME               SALARY DEPARTMENT_ID
+----------- -------------------- ---------- -------------
+        101 Neena                     17000            90
+        102 Lex                       17000            90
+        105 David                      4800            60
+        106 Valli                      4800            60
+        107 Diana                      4200            60
+        110 John                       8200           100
+        111 Ismael                     7700           100
+        112 Jose Manuel                7800           100
+        113 Luis                       6900           100
+        115 Alexander                  3100            30
+        116 Shelli                     2900            30
+        117 Sigal                      2800            30
+        118 Guy                        2600            30
+        119 Karen                      2500            30
+        125 Julia                      3200            50
+        126 Irene                      2700            50
+        127 James                      2400            50
+        128 Steven                     2200            50
+        129 Laura                      3300            50
+        130 Mozhe                      2800            50
+        131 James                      2500            50
+        132 TJ                         2100            50
+        133 Jason                      3300            50
+        134 Michael                    2900            50
+        135 Ki                         2400            50
+        136 Hazel                      2200            50
+        138 Stephen                    3200            50
+        139 John                       2700            50
+        140 Joshua                     2500            50
+        142 Curtis                     3100            50
+        143 Randall                    2600            50
+        144 Peter                      2500            50
+        180 Winston                    3200            50
+        181 Jean                       3100            50
+        182 Martha                     2500            50
+        183 Girard                     2800            50
+        186 Julia                      3400            50
+        187 Anthony                    3000            50
+        190 Timothy                    2900            50
+        191 Randall                    2500            50
+        194 Samuel                     3200            50
+        195 Vance                      2800            50
+        196 Alana                      3100            50
+        197 Kevin                      3000            50
+        198 Donald                     2600            50
+        199 Douglas                    2600            50
+        153 Christopher                8000            80
+        154 Nanette                    7500            80
+        155 Oliver                     7000            80
+        159 Lindsey                    8000            80
+        160 Louise                     7500            80
+        161 Sarath                     7000            80
+        164 Mattea                     7200            80
+        165 David                      6800            80
+        166 Sundar                     6400            80
+        167 Amit                       6200            80
+        171 William                    7400            80
+        172 Elizabeth                  7300            80
+        173 Sundita                    6100            80
+        175 Alyssa                     8800            80
+        176 Jonathon                   8600            80
+        177 Jack                       8400            80
+        179 Charles                    6200            80
+        202 Pat                        6000            20
+        206 William                    8300           110
+
+65 rows selected. 
+
+
+
+
+Question 12
+----------------------------------------------------------------------
+Question:
+Write a query to display the LOC and average salary of each location.
+
+Answer:
+SELECT city,
+(SELECT ROUND(AVG(salary),2)
+FROM employees e
+JOIN departments d ON e.department_id=d.department_id
+WHERE d.location_id=l.location_id) average_salary
+FROM locations l;
+
+Result:
+CITY                           AVERAGE_SALARY
+------------------------------ --------------
+Roma                                         
+Venice                                       
+Tokyo                                        
+Hiroshima                                    
+Southlake                                5760
+South San Francisco                   3475.56
+South Brunswick                              
+Seattle                               8845.33
+Toronto                                  9500
+Whitehorse                                   
+Beijing                                      
+Bombay                                       
+Sydney                                       
+Singapore                                    
+London                                   6500
+Oxford                                8955.88
+Stretford                                    
+Munich                                  10000
+Sao Paulo                                    
+Geneva                                       
+Bern                                         
+Utrecht                                      
+Mexico City                                  
+
+23 rows selected. 
+
+
+
+
+Question 13
+----------------------------------------------------------------------
+Question:
+Write a query to display the least N salaries. Use Inline Views.
+
+Answer:
+SELECT *
+FROM (SELECT employee_id,first_name,salary FROM employees ORDER BY salary)
+WHERE ROWNUM<=5;
+
+Result:
+EMPLOYEE_ID FIRST_NAME               SALARY
+----------- -------------------- ----------
+        132 TJ                         2100
+        128 Steven                     2200
+        136 Hazel                      2200
+        127 James                      2400
+        135 Ki                         2400
+
+5 rows selected. 
+
+
+
+
+Question 14
+----------------------------------------------------------------------
+Question:
+Display the Last N rows from the employees table.
+
+Answer:
+SELECT *
+FROM employees e
+WHERE 5>(SELECT COUNT(*) FROM employees WHERE employee_id>e.employee_id)
+ORDER BY employee_id;
+
+Result:
+EMPLOYEE_ID FIRST_NAME           LAST_NAME                 EMAIL                     PHONE_NUMBER         HIRE_DAT JOB_ID         SALARY COMMISSION_PCT MANAGER_ID DEPARTMENT_ID
+----------- -------------------- ------------------------- ------------------------- -------------------- -------- ---------- ---------- -------------- ---------- -------------
+        202 Pat                  Davis                     PDAVIS                    1.603.555.0167       17-08-15 MK_REP           6000                       201            20
+        203 Susan                Jacobs                    SJACOBS                   1.515.555.0168       07-06-12 HR_REP           6500                       101            40
+        204 Hermann              Brown                     HBROWN                    1.515.555.0169       07-06-12 PR_REP          10000                       101            70
+        205 Shelley              Higgins                   SHIGGINS                  1.515.555.0170       07-06-12 AC_MGR          12008                       101           110
+        206 William              Gietz                     WGIETZ                    1.515.555.0171       07-06-12 AC_ACCOUNT       8300                       205           110
+
+5 rows selected. 
+
+
+
+
+Question 15
+----------------------------------------------------------------------
+Question:
+Display the employees working in DALLAS.
+
+Answer:
+SELECT *
+FROM employees
+WHERE department_id=(SELECT department_id FROM departments
+WHERE location_id=(SELECT location_id FROM locations WHERE UPPER(city)='DALLAS'))
+ORDER BY first_name;
+
+Result:
+0 rows selected. 
+
+
+
+
+Question 16
+----------------------------------------------------------------------
+Question:
+Display employees who earn less than average salary of their respective department. Also display the average salary.
+
+Answer:
+SELECT e.employee_id,e.first_name,e.salary,a.avg_sal
+FROM employees e
+JOIN (SELECT department_id,AVG(salary) avg_sal FROM employees GROUP BY department_id) a
+ON e.department_id=a.department_id
+WHERE e.salary<a.avg_sal;
+
+Result:
+EMPLOYEE_ID FIRST_NAME               SALARY    AVG_SAL
+----------- -------------------- ---------- ----------
+        101 Neena                     17000 19333.3333
+        102 Lex                       17000 19333.3333
+        105 David                      4800       5760
+        106 Valli                      4800       5760
+        107 Diana                      4200       5760
+        110 John                       8200 8601.33333
+        111 Ismael                     7700 8601.33333
+        112 Jose Manuel                7800 8601.33333
+        113 Luis                       6900 8601.33333
+        115 Alexander                  3100       4150
+        116 Shelli                     2900       4150
+        117 Sigal                      2800       4150
+        118 Guy                        2600       4150
+        119 Karen                      2500       4150
+        125 Julia                      3200 3475.55556
+        126 Irene                      2700 3475.55556
+        127 James                      2400 3475.55556
+        128 Steven                     2200 3475.55556
+        129 Laura                      3300 3475.55556
+        130 Mozhe                      2800 3475.55556
+        131 James                      2500 3475.55556
+        132 TJ                         2100 3475.55556
+        133 Jason                      3300 3475.55556
+        134 Michael                    2900 3475.55556
+        135 Ki                         2400 3475.55556
+        136 Hazel                      2200 3475.55556
+        138 Stephen                    3200 3475.55556
+        139 John                       2700 3475.55556
+        140 Joshua                     2500 3475.55556
+        142 Curtis                     3100 3475.55556
+        143 Randall                    2600 3475.55556
+        144 Peter                      2500 3475.55556
+        180 Winston                    3200 3475.55556
+        181 Jean                       3100 3475.55556
+        182 Martha                     2500 3475.55556
+        183 Girard                     2800 3475.55556
+        186 Julia                      3400 3475.55556
+        187 Anthony                    3000 3475.55556
+        190 Timothy                    2900 3475.55556
+        191 Randall                    2500 3475.55556
+        194 Samuel                     3200 3475.55556
+        195 Vance                      2800 3475.55556
+        196 Alana                      3100 3475.55556
+        197 Kevin                      3000 3475.55556
+        198 Donald                     2600 3475.55556
+        199 Douglas                    2600 3475.55556
+        153 Christopher                8000 8955.88235
+        154 Nanette                    7500 8955.88235
+        155 Oliver                     7000 8955.88235
+        159 Lindsey                    8000 8955.88235
+        160 Louise                     7500 8955.88235
+        161 Sarath                     7000 8955.88235
+        164 Mattea                     7200 8955.88235
+        165 David                      6800 8955.88235
+        166 Sundar                     6400 8955.88235
+        167 Amit                       6200 8955.88235
+        171 William                    7400 8955.88235
+        172 Elizabeth                  7300 8955.88235
+        173 Sundita                    6100 8955.88235
+        175 Alyssa                     8800 8955.88235
+        176 Jonathon                   8600 8955.88235
+        177 Jack                       8400 8955.88235
+        179 Charles                    6200 8955.88235
+        202 Pat                        6000       9500
+        206 William                    8300      10154
+
+65 rows selected.
+
+
+Question 17
+----------------------------------------------------------------------
+Question:
+Display the LOC of those departments that have a sum of salary less than the average salary of all employees. (WITH Clause).
+
+Answer:
+WITH dept_salary AS(
+SELECT d.location_id,SUM(e.salary) total_sal
+FROM employees e
+JOIN departments d ON e.department_id=d.department_id
+GROUP BY d.location_id)
+SELECT l.city,ds.total_sal
+FROM dept_salary ds
+JOIN locations l ON ds.location_id=l.location_id
+WHERE ds.total_sal<(SELECT AVG(salary) FROM employees);
+

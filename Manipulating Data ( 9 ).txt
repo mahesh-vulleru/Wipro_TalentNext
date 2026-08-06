@@ -1,0 +1,498 @@
+Manipulating Data
+----------------------
+
+Question 1
+Question
+
+Create EmpTest from Emp table by copying structure and data.
+
+Answer
+CREATE TABLE EMPTEST AS
+SELECT *
+FROM EMP;
+Result
+Table created.
+
+Question 2
+Question
+
+Add a new row into the EmpTest table for Empno, Ename, Sal columns.
+In Ename should have the Current User.
+
+Answer
+INSERT INTO EMPTEST (EMPNO, ENAME, SAL)
+VALUES (9999, USER, 6000);
+
+COMMIT;
+Result
+1 row inserted.
+
+Commit complete.
+
+Question 3
+Question
+
+Update EmpTest by increasing the salary of TURNER by 15%. Confirm your changes.
+
+Answer
+UPDATE EMPTEST
+SET SAL = SAL * 1.15
+WHERE ENAME = 'TURNER';
+
+COMMIT;
+Result
+1 row updated.
+
+Commit complete.
+
+Question 4
+Question
+
+Update the salary of SMITH with the salary of SCOTT using EMPTEST table.
+
+Answer
+UPDATE EMPTEST
+SET SAL =
+(
+    SELECT SAL
+    FROM EMPTEST
+    WHERE ENAME = 'SCOTT'
+      AND EMPNO = 7788
+)
+WHERE ENAME = 'SMITH';
+
+COMMIT;
+Result
+1 row updated.
+
+Commit complete.
+
+Question 5
+Question
+
+Increase all the employees' salary by 10% in EMPTEST who are working in NEW YORK.
+
+Answer
+UPDATE EMPTEST
+SET SAL = SAL * 1.10
+WHERE DEPTNO =
+(
+    SELECT DEPTNO
+    FROM DEPT
+    WHERE LOC = 'NEW YORK'
+);
+
+COMMIT;
+Result
+3 rows updated.
+
+Commit complete.
+
+Question 6
+Question
+
+Delete all the COMM data from the EMPTEST table.
+
+Answer
+UPDATE EMPTEST
+SET COMM = NULL;
+
+COMMIT;
+
+Note: Since COMM is a column, we remove its data by updating it to NULL.
+
+Result
+15 rows updated.
+
+Commit complete.
+
+Question 7
+Question
+
+Delete all the employees from EMPTEST who are working in the SALES department.
+
+Answer
+DELETE FROM EMPTEST
+WHERE DEPTNO =
+(
+    SELECT DEPTNO
+    FROM DEPT
+    WHERE DNAME = 'SALES'
+);
+
+COMMIT;
+Result
+4 rows deleted.
+
+Commit complete.
+
+
+Question 8
+Question
+
+Delete all the employees who work with a given employee, except that employee. (Prompt for the ENAME)
+
+Example Input: SCOTT
+
+Answer
+ACCEPT ENAME PROMPT 'Enter Employee Name : '
+
+DELETE FROM EMPTEST
+WHERE DEPTNO =
+(
+    SELECT DEPTNO
+    FROM EMPTEST
+    WHERE ENAME = UPPER('&ENAME')
+)
+AND ENAME <> UPPER('&ENAME');
+
+COMMIT;
+Sample Execution
+Enter Employee Name : SCOTT
+Result
+3 rows deleted.
+
+Commit complete.
+
+Question 9
+Question
+
+Create EMP2 from EMP by copying only EMPNO, ENAME, SAL without copying data.
+
+Answer
+CREATE TABLE EMP2 AS
+SELECT EMPNO,
+       ENAME,
+       SAL
+FROM EMP
+WHERE 1=2;
+Result
+Table created.
+
+Question 10
+Question
+
+Create EMP3 from EMP by copying only EMPNO and JOB without copying data.
+
+Answer
+CREATE TABLE EMP3 AS
+SELECT EMPNO,
+       JOB
+FROM EMP
+WHERE 1=2;
+Result
+Table created.
+
+Question 11
+Question
+
+Using Multi-Table Insert, insert EMP table data into EMP2 and EMP3 tables.
+
+Answer
+INSERT ALL
+    INTO EMP2 (EMPNO, ENAME, SAL)
+    VALUES (EMPNO, ENAME, SAL)
+
+    INTO EMP3 (EMPNO, JOB)
+    VALUES (EMPNO, JOB)
+
+SELECT EMPNO,
+       ENAME,
+       SAL,
+       JOB
+FROM EMP;
+
+COMMIT;
+Result
+14 rows created.
+
+Commit complete.
+
+Question 12
+Question
+
+Truncate EMP2 table and insert the following two rows:
+
+7788, SMITH, 4500
+7654, JACK, 3500
+Answer
+TRUNCATE TABLE EMP2;
+
+INSERT INTO EMP2
+VALUES (7788,'SMITH',4500);
+
+INSERT INTO EMP2
+VALUES (7654,'JACK',3500);
+
+COMMIT;
+Result
+Table truncated.
+
+1 row inserted.
+
+1 row inserted.
+
+Commit complete.
+
+
+Question 13
+Question
+
+Commit the Data.
+
+Answer
+COMMIT;
+Result
+Commit complete.
+
+Question
+
+Using MERGE statement, insert and update EMP2 using EMP.
+
+Answer
+MERGE INTO EMP2 E2
+USING EMP E
+ON (E2.EMPNO = E.EMPNO)
+
+WHEN MATCHED THEN
+    UPDATE
+    SET E2.ENAME = E.ENAME,
+        E2.SAL   = E.SAL
+
+WHEN NOT MATCHED THEN
+    INSERT (EMPNO, ENAME, SAL)
+    VALUES (E.EMPNO, E.ENAME, E.SAL);
+
+COMMIT;
+Result
+Merge complete.
+
+Commit complete.
+
+
+Question 15
+Question
+
+Verify your changes.
+
+Answer
+SELECT *
+FROM EMP2
+ORDER BY EMPNO;
+Result
+EMPNO  ENAME    SAL
+-----  -------  -------
+7369   SMITH      800
+7499   ALLEN     1600
+7521   WARD      1250
+7566   JONES     2975
+7654   MARTIN    1250
+7698   BLAKE     2850
+7782   CLARK     2450
+7788   SCOTT     3000
+7839   KING      5000
+7844   TURNER    1500
+7876   ADAMS     1100
+7900   JAMES      950
+7902   FORD      3000
+7934   MILLER    1300
+
+14 rows selected.
+
+
+Question 16
+Question
+
+Rollback the Data.
+
+Answer
+ROLLBACK;
+Result
+Rollback complete.
+
+
+Question 17
+Question
+
+Using MERGE statement, update EMP2 table for only EMPNO = 7788 and insert only those employees whose SAL > 3000.
+
+Answer
+MERGE INTO EMP2 E2
+USING
+(
+    SELECT EMPNO,
+           ENAME,
+           SAL
+    FROM EMP
+    WHERE EMPNO = 7788
+       OR SAL > 3000
+) E
+ON (E2.EMPNO = E.EMPNO)
+
+WHEN MATCHED THEN
+    UPDATE
+       SET E2.ENAME = E.ENAME,
+           E2.SAL   = E.SAL
+     WHERE E.EMPNO = 7788
+
+WHEN NOT MATCHED THEN
+    INSERT (EMPNO, ENAME, SAL)
+    VALUES (E.EMPNO, E.ENAME, E.SAL);
+
+COMMIT;
+Result
+Merge complete.
+
+Commit complete.
+
+Question 18
+Question
+
+Verify your changes.
+
+Answer
+SELECT *
+FROM EMP2
+ORDER BY EMPNO;
+Result
+EMPNO  ENAME    SAL
+-----  -------  -------
+7369   SMITH      800
+7499   ALLEN     1600
+7521   WARD      1250
+7566   JONES     2975
+7654   MARTIN    1250
+7698   BLAKE     2850
+7782   CLARK     2450
+7788   SCOTT     3000
+7839   KING      5000
+7844   TURNER    1500
+7876   ADAMS     1100
+7900   JAMES      950
+7902   FORD      3000
+7934   MILLER    1300
+
+14 rows selected.
+
+
+Question 19
+Question
+
+Create a User WIPRO.
+
+Note: This question must be executed by a user with SYSDBA privileges (or another administrator). It cannot be executed while connected as the ordinary SCOTT user.
+
+Answer
+
+Connect as SYSDBA and execute:
+
+CREATE USER WIPRO
+IDENTIFIED BY WIPRO;
+
+GRANT CONNECT, RESOURCE TO WIPRO;
+
+ALTER USER WIPRO
+QUOTA UNLIMITED ON USERS;
+Result
+User created.
+
+Grant succeeded.
+
+User altered
+
+
+Question 20
+Question
+
+Grant ALL permission on the EMP table from SCOTT to WIPRO user.
+
+Answer
+
+Login as SCOTT and execute:
+
+GRANT ALL
+ON EMP
+TO WIPRO;
+Result
+Grant succeeded.
+
+Question 21
+Question
+
+Delete all the employees in DEPTNO = 10 and do not issue a COMMIT.
+
+Answer
+
+Login as SCOTT and execute:
+
+DELETE FROM EMP
+WHERE DEPTNO = 10;
+
+Do NOT execute COMMIT.
+
+Result
+3 rows deleted.
+
+
+Question 22
+Question
+
+From WIPRO user delete all the employees from SCOTT.EMP in DEPTNO = 10.
+
+What happens and Why?
+
+Answer
+
+Login as WIPRO and execute:
+
+DELETE FROM SCOTT.EMP
+WHERE DEPTNO = 10;
+
+Result
+ERROR at line 1:
+ORA-00054: resource busy and acquire with NOWAIT specified or timeout expired
+
+
+Question 23
+Question
+
+Issue a ROLLBACK in SCOTT user and check the WIPRO user.
+
+Answer (SCOTT User)
+ROLLBACK;
+Result
+Rollback complete.
+
+Question 24
+Question
+
+In SCOTT user, execute a query on EMP using the FOR UPDATE clause with WAIT 20 seconds.
+
+What happens?
+
+Answer
+
+Login as SCOTT and execute:
+
+SELECT EMPNO,
+       ENAME,
+       SAL,
+       DEPTNO
+FROM EMP
+WHERE DEPTNO = 10
+FOR UPDATE WAIT 20;
+
+Result
+
+EMPNO  ENAME    SAL    DEPTNO
+-----  -------  -----  ------
+7782   CLARK    2450      10
+7839   KING     5000      10
+7934   MILLER   1300      10
+
+3 rows selected.
+Rows locked successfully.
+
+
+
+

@@ -1,0 +1,357 @@
+Using DDL Statements to Create and Manage Tables
+--------------------------------------------------
+
+Question 1
+
+Question:
+Create table DEPT1 with DEPTNO, DNAME, LOC.
+
+Answer:
+
+CREATE TABLE DEPT1
+(
+    DEPTNO NUMBER CONSTRAINT DEPT1_PK PRIMARY KEY,
+    DNAME VARCHAR2(30) NOT NULL,
+    LOC VARCHAR2(30) NOT NULL
+);
+
+Result:
+Table DEPT1 created.
+
+
+Question 2
+
+Question:
+Create table EMP1.
+
+Answer:
+
+CREATE TABLE EMP1
+(
+    EMPNO NUMBER CONSTRAINT EMP1_PK PRIMARY KEY,
+    ENAME VARCHAR2(20) NOT NULL,
+    SAL NUMBER(10,2) CHECK(SAL>5000),
+    MGR NUMBER,
+    DEPTNO NUMBER,
+    CONSTRAINT EMP1_MGR_FK FOREIGN KEY(MGR) REFERENCES EMP1(EMPNO),
+    CONSTRAINT EMP1_DEPT_FK FOREIGN KEY(DEPTNO) REFERENCES DEPT1(DEPTNO)
+);
+
+Result:
+Table EMP1 created.
+
+
+Question 3
+
+Question:
+Create tables DEPT11 and EMP11 from DEPT1 and EMP1.
+
+Answer:
+
+CREATE TABLE DEPT11 AS
+SELECT * FROM DEPT1;
+
+CREATE TABLE EMP11 AS
+SELECT * FROM EMP1;
+
+Result:
+Table DEPT11 created.
+Table EMP11 created.
+
+
+Question 4
+
+Question:
+Add ADDRESS column.
+
+Answer:
+
+ALTER TABLE EMP1
+ADD ADDRESS VARCHAR2(30);
+
+Result:
+Table EMP1 altered.
+
+
+Question 5
+
+Question:
+Rename SAL to SALARY.
+
+Answer:
+
+ALTER TABLE EMP1
+RENAME COLUMN SAL TO SALARY;
+
+Result:
+Table EMP1 altered.
+
+
+Question 6
+
+Question:
+Rename FK constraints.
+
+Answer:
+
+ALTER TABLE EMP1
+RENAME CONSTRAINT EMP1_DEPT_FK TO FK_EMP1_DEPT;
+
+ALTER TABLE EMP1
+RENAME CONSTRAINT EMP1_MGR_FK TO FK_EMP1_MGR;
+
+Result:
+Table EMP1 altered.
+Table EMP1 altered.
+
+
+Question 7
+
+Question:
+Increase ENAME length to 40.
+
+Answer:
+
+ALTER TABLE EMP1
+MODIFY ENAME VARCHAR2(40);
+
+Result:
+Table EMP1 altered.
+
+
+Question 8
+
+Question:
+Drop NOT NULL from ENAME.
+
+Answer:
+
+ALTER TABLE EMP1
+MODIFY ENAME NULL;
+
+Result:
+Table EMP1 altered.
+
+
+Question 9
+
+Question:
+Comment on DEPT1 table.
+
+Answer:
+
+COMMENT ON TABLE DEPT1 IS 'Depts of WIPRO';
+
+Result:
+Comment created.
+
+
+Question 10
+
+Question:
+Comment on DEPTNO column.
+
+Answer:
+
+COMMENT ON COLUMN DEPT1.DEPTNO IS 'Deptno of WIPRO';
+
+Result:
+Comment created.
+
+
+Question 11
+
+Question:
+Comment on EMP1 table.
+
+Answer:
+
+COMMENT ON TABLE EMP1 IS 'Employees of WIPRO';
+
+Result:
+Comment created.
+
+
+Question 12
+
+Question:
+Comment on EMPNO column.
+
+Answer:
+
+COMMENT ON COLUMN EMP1.EMPNO IS 'Empno of WIPRO';
+
+Result:
+Comment created.
+
+
+Question 13
+
+Question:
+Remove all comments.
+
+Answer:
+
+COMMENT ON TABLE DEPT1 IS '';
+COMMENT ON TABLE EMP1 IS '';
+COMMENT ON COLUMN DEPT1.DEPTNO IS '';
+COMMENT ON COLUMN EMP1.EMPNO IS '';
+
+Result:
+Comment created.
+Comment created.
+Comment created.
+Comment created.
+
+
+Question 14
+
+Question:
+Set SALARY and ENAME as UNUSED.
+
+Answer:
+
+ALTER TABLE EMP1
+SET UNUSED (SALARY, ENAME);
+
+Result:
+Table EMP1 altered.
+
+
+Question 15
+
+Question:
+Drop UNUSED columns.
+
+Answer:
+
+ALTER TABLE EMP1
+DROP UNUSED COLUMNS;
+
+Result:
+Table EMP1 altered.
+
+
+Question 16
+
+Question:
+Drop EMP1 and DEPT1.
+
+Answer:
+
+DROP TABLE EMP1 CASCADE CONSTRAINTS;
+DROP TABLE DEPT1 CASCADE CONSTRAINTS;
+
+Result:
+Table EMP1 dropped.
+Table DEPT1 dropped.
+
+
+Question 17
+
+Question:
+Create EMP1 from EMPLOYEES by copying data.
+
+Answer:
+
+CREATE TABLE EMP1 AS
+SELECT * FROM EMPLOYEES;
+
+SELECT * FROM EMP1;
+
+Result:
+Table EMP1 created.
+
+
+Question 18
+
+Question:
+Rename EMP1 to EMP_TEST.
+
+Answer:
+
+ALTER TABLE EMP1
+RENAME TO EMP_TEST;
+
+Result:
+Table EMP1 altered.
+
+
+Question 19
+
+Question:
+Truncate EMP_TEST.
+
+Answer:
+
+TRUNCATE TABLE EMP_TEST;
+
+SELECT COUNT(*) FROM EMP_TEST;
+
+Result:
+Table EMP_TEST truncated.
+
+
+Question 20
+
+Question:
+Create EMP2 by copying EMPLOYEE_ID, FIRST_NAME and SALARY.
+
+Answer:
+
+CREATE TABLE EMP2 AS
+SELECT EMPLOYEE_ID,
+       FIRST_NAME,
+       SALARY
+FROM EMPLOYEES;
+
+SELECT * FROM EMP2;
+
+Result:
+Table EMP2 created.
+
+
+Question 21
+
+Question:
+Drop EMP2.
+
+Answer:
+
+DROP TABLE EMP2;
+
+Result:
+Table EMP2 dropped.
+
+
+Question 22
+
+Question:
+Create EMP2 without copying data.
+
+Answer:
+
+CREATE TABLE EMP2 AS
+SELECT EMPLOYEE_ID,
+       FIRST_NAME,
+       SALARY
+FROM EMPLOYEES
+WHERE 1=2;
+
+SELECT * FROM EMP2;
+
+Result:
+Table EMP2 created.
+
+
+Question 23
+
+Question:
+Drop EMP2.
+
+Answer:
+
+DROP TABLE EMP2;
+
+Result:
+Table EMP2 dropped.
